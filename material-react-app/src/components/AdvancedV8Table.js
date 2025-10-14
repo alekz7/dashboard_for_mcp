@@ -4,14 +4,24 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getFilteredRowModel,
+  getPaginationRowModel, // Import the hook
   flexRender,
 } from '@tanstack/react-table';
 
-// Sample data and columns for the showcase
+// Expanded sample data to demonstrate pagination
 const defaultData = [
   { firstName: 'John', lastName: 'Doe', age: 28, visits: 100 },
   { firstName: 'Jane', lastName: 'Doe', age: 32, visits: 200 },
   { firstName: 'Joe', lastName: 'Bloggs', age: 45, visits: 50 },
+  { firstName: 'Sarah', lastName: 'Smith', age: 22, visits: 75 },
+  { firstName: 'Mike', lastName: 'Jones', age: 35, visits: 120 },
+  { firstName: 'Lisa', lastName: 'Williams', age: 41, visits: 30 },
+  { firstName: 'Tom', lastName: 'Brown', age: 29, visits: 90 },
+  { firstName: 'Emily', lastName: 'Davis', age: 38, visits: 150 },
+  { firstName: 'David', lastName: 'Miller', age: 50, visits: 20 },
+  { firstName: 'Susan', lastName: 'Wilson', age: 25, visits: 55 },
+  { firstName: 'Robert', lastName: 'Moore', age: 33, visits: 85 },
+  { firstName: 'Linda', lastName: 'Taylor', age: 48, visits: 40 },
 ];
 
 const defaultColumns = [
@@ -27,7 +37,6 @@ function AdvancedV8Table() {
 
   const [sorting, setSorting] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
-  // State for column filtering
   const [columnFilters, setColumnFilters] = useState([]);
 
   const table = useReactTable({
@@ -36,14 +45,15 @@ function AdvancedV8Table() {
     state: {
       sorting,
       globalFilter,
-      columnFilters, // Pass column filter state to the table
+      columnFilters,
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
-    onColumnFiltersChange: setColumnFilters, // Handler to update column filter state
+    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(), // Enables pagination
   });
 
   return (
@@ -57,9 +67,6 @@ function AdvancedV8Table() {
           style={{ padding: '8px', fontSize: '1rem' }}
         />
       </div>
-      <p><b>Sorting:</b> Click on a column header to sort.</p>
-      <p><b>Global Filter:</b> Use the search box to filter on any column.</p>
-      <p><b>Column Filter:</b> Use the search boxes under each header.</p>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           {table.getHeaderGroups().map(headerGroup => (
@@ -77,22 +84,19 @@ function AdvancedV8Table() {
                     style={{ cursor: 'pointer' }}
                     onClick={header.column.getToggleSortingHandler()}
                   >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext()
+                    )}
                     {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null}
                   </div>
-                  {/* Add column filter input */}
                   <div>
                     <input
                       value={(header.column.getFilterValue() ?? '')}
                       onChange={e => header.column.setFilterValue(e.target.value)}
                       placeholder={`Filter ${header.column.id}...`}
                       style={{ marginTop: '4px' }}
-                      onClick={e => e.stopPropagation()} // Prevent sorting when clicking filter
+                      onClick={e => e.stopPropagation()}
                     />
                   </div>
                 </th>
@@ -118,6 +122,27 @@ function AdvancedV8Table() {
           ))}
         </tbody>
       </table>
+      {/* Pagination Controls */}
+      <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+        <button onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>
+          {'<<'}
+        </button>
+        <button onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          {'<'}
+        </button>
+        <button onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+          {'>'}
+        </button>
+        <button onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>
+          {'>>'}
+        </button>
+        <span style={{ marginLeft: '1rem' }}>
+          Page{' '}
+          <strong>
+            {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
+          </strong>
+        </span>
+      </div>
     </div>
   );
 }
