@@ -26,6 +26,7 @@ function TableFeatures() {
       <DashboardNavbar />
       <MDBox pt={6} pb={3}>
         <Grid container spacing={6}>
+          {/* Fully Featured Table */}
           <Grid item xs={12}>
             <Card>
               <MDBox
@@ -39,11 +40,39 @@ function TableFeatures() {
                 coloredShadow="info"
               >
                 <MDTypography variant="h6" color="white">
-                  Advanced Table Showcase (v8)
+                  Fully Featured Table
                 </MDTypography>
               </MDBox>
               <MDBox pt={3}>
                 <AdvancedV8Table />
+              </MDBox>
+            </Card>
+          </Grid>
+
+          {/* Minimalist Table */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={3}
+                px={2}
+                variant="gradient"
+                bgColor="secondary"
+                borderRadius="lg"
+                coloredShadow="secondary"
+              >
+                <MDTypography variant="h6" color="white">
+                  Minimalist Table (Features Disabled)
+                </MDTypography>
+              </MDBox>
+              <MDBox pt={3}>
+                <AdvancedV8Table
+                  enableSorting={false}
+                  enableColumnFilters={false}
+                  enablePagination={false}
+                  enableRowSelection={false}
+                />
               </MDBox>
             </Card>
           </Grid>
