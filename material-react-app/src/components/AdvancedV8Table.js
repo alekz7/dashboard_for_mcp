@@ -3,7 +3,7 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
-  getFilteredRowModel, // Import the hook
+  getFilteredRowModel,
   flexRender,
 } from '@tanstack/react-table';
 
@@ -25,23 +25,25 @@ function AdvancedV8Table() {
   const [data] = useState(() => [...defaultData]);
   const [columns] = useState(() => [...defaultColumns]);
 
-  // State for sorting
   const [sorting, setSorting] = useState([]);
-  // State for global filtering
   const [globalFilter, setGlobalFilter] = useState('');
+  // State for column filtering
+  const [columnFilters, setColumnFilters] = useState([]);
 
   const table = useReactTable({
     data,
     columns,
     state: {
       sorting,
-      globalFilter, // Pass filter state to the table
+      globalFilter,
+      columnFilters, // Pass column filter state to the table
     },
     onSortingChange: setSorting,
-    onGlobalFilterChange: setGlobalFilter, // Handler to update filter state
+    onGlobalFilterChange: setGlobalFilter,
+    onColumnFiltersChange: setColumnFilters, // Handler to update column filter state
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(), // Enables filtering
+    getFilteredRowModel: getFilteredRowModel(),
   });
 
   return (
@@ -57,6 +59,7 @@ function AdvancedV8Table() {
       </div>
       <p><b>Sorting:</b> Click on a column header to sort.</p>
       <p><b>Global Filter:</b> Use the search box to filter on any column.</p>
+      <p><b>Column Filter:</b> Use the search boxes under each header.</p>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           {table.getHeaderGroups().map(headerGroup => (
@@ -68,17 +71,30 @@ function AdvancedV8Table() {
                     borderBottom: '2px solid black',
                     padding: '8px',
                     textAlign: 'left',
-                    cursor: 'pointer',
                   }}
-                  onClick={header.column.getToggleSortingHandler()}
                 >
-                  {header.isPlaceholder
-                    ? null
-                    : flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                  {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null}
+                  <div
+                    style={{ cursor: 'pointer' }}
+                    onClick={header.column.getToggleSortingHandler()}
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                    {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null}
+                  </div>
+                  {/* Add column filter input */}
+                  <div>
+                    <input
+                      value={(header.column.getFilterValue() ?? '')}
+                      onChange={e => header.column.setFilterValue(e.target.value)}
+                      placeholder={`Filter ${header.column.id}...`}
+                      style={{ marginTop: '4px' }}
+                      onClick={e => e.stopPropagation()} // Prevent sorting when clicking filter
+                    />
+                  </div>
                 </th>
               ))}
             </tr>

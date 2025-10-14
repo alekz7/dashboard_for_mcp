@@ -40,3 +40,22 @@ test('should filter rows based on global search input', async () => {
   expect(screen.getByText('Joe')).toBeInTheDocument();
   expect(screen.getByText('Bloggs')).toBeInTheDocument();
 });
+
+test('should filter rows based on per-column search input', async () => {
+  render(<AdvancedV8Table />);
+
+  // Initially, all 3 data rows should be present
+  expect(screen.getByText('Bloggs')).toBeInTheDocument();
+  expect(screen.getByText('John')).toBeInTheDocument();
+  expect(screen.getByText('Jane')).toBeInTheDocument();
+
+  // Find the "Last Name" column filter and type "Doe" in it
+  const lastNameFilter = screen.getByPlaceholderText('Filter lastName...');
+  await userEvent.type(lastNameFilter, 'Doe');
+
+  // After filtering, the "Bloggs" row should be gone
+  expect(screen.queryByText('Bloggs')).not.toBeInTheDocument();
+  // The "Doe" rows should still be present
+  expect(screen.getByText('John')).toBeInTheDocument();
+  expect(screen.getByText('Jane')).toBeInTheDocument();
+});
