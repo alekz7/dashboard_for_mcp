@@ -4,11 +4,18 @@ import {
   getCoreRowModel,
   getSortedRowModel,
   getFilteredRowModel,
-  getPaginationRowModel, // Import the hook
+  getPaginationRowModel,
   flexRender,
 } from '@tanstack/react-table';
 
-// Expanded sample data to demonstrate pagination
+// MUI and Project Components
+import { Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
+import MDBox from 'components/MDBox';
+import MDInput from 'components/MDInput';
+import MDButton from 'components/MDButton';
+import MDTypography from 'components/MDTypography';
+
+// Expanded sample data
 const defaultData = [
   { firstName: 'John', lastName: 'Doe', age: 28, visits: 100 },
   { firstName: 'Jane', lastName: 'Doe', age: 32, visits: 200 },
@@ -53,35 +60,27 @@ function AdvancedV8Table() {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(), // Enables pagination
+    getPaginationRowModel: getPaginationRowModel(),
   });
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h1>Advanced Table Features</h1>
-      <div style={{ marginBottom: '1rem' }}>
-        <input
+    <MDBox>
+      <MDBox mb={2}>
+        <MDInput
           value={globalFilter ?? ''}
           onChange={e => setGlobalFilter(e.target.value)}
           placeholder="Search all columns..."
-          style={{ padding: '8px', fontSize: '1rem' }}
+          fullWidth
         />
-      </div>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
+      </MDBox>
+      <Table>
+        <TableHead>
           {table.getHeaderGroups().map(headerGroup => (
-            <tr key={headerGroup.id}>
+            <TableRow key={headerGroup.id}>
               {headerGroup.headers.map(header => (
-                <th
-                  key={header.id}
-                  style={{
-                    borderBottom: '2px solid black',
-                    padding: '8px',
-                    textAlign: 'left',
-                  }}
-                >
-                  <div
-                    style={{ cursor: 'pointer' }}
+                <TableCell key={header.id} sx={{ fontWeight: 'bold' }}>
+                  <MDBox
+                    sx={{ cursor: 'pointer' }}
                     onClick={header.column.getToggleSortingHandler()}
                   >
                     {flexRender(
@@ -89,61 +88,56 @@ function AdvancedV8Table() {
                       header.getContext()
                     )}
                     {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null}
-                  </div>
-                  <div>
-                    <input
-                      value={(header.column.getFilterValue() ?? '')}
-                      onChange={e => header.column.setFilterValue(e.target.value)}
-                      placeholder={`Filter ${header.column.id}...`}
-                      style={{ marginTop: '4px' }}
-                      onClick={e => e.stopPropagation()}
-                    />
-                  </div>
-                </th>
+                  </MDBox>
+                  <MDInput
+                    value={(header.column.getFilterValue() ?? '')}
+                    onChange={e => header.column.setFilterValue(e.target.value)}
+                    placeholder={`Filter...`}
+                    onClick={e => e.stopPropagation()}
+                    variant="standard"
+                  />
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </thead>
-        <tbody>
+        </TableHead>
+        <TableBody>
           {table.getRowModel().rows.map(row => (
-            <tr key={row.id}>
+            <TableRow key={row.id}>
               {row.getVisibleCells().map(cell => (
-                <td
-                  key={cell.id}
-                  style={{
-                    borderBottom: '1px solid #ddd',
-                    padding: '8px',
-                  }}
-                >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
+                <TableCell key={cell.id}>
+                  <MDTypography variant="body2">
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </MDTypography>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-      {/* Pagination Controls */}
-      <div style={{ marginTop: '1rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-        <button onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>
-          {'<<'}
-        </button>
-        <button onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
-          {'<'}
-        </button>
-        <button onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
-          {'>'}
-        </button>
-        <button onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>
-          {'>>'}
-        </button>
-        <span style={{ marginLeft: '1rem' }}>
+        </TableBody>
+      </Table>
+      <MDBox mt={2} display="flex" justifyContent="space-between" alignItems="center">
+        <MDBox>
+          <MDButton onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()}>
+            {'<<'}
+          </MDButton>
+          <MDButton onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+            {'<'}
+          </MDButton>
+          <MDButton onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+            {'>'}
+          </MDButton>
+          <MDButton onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()}>
+            {'>>'}
+          </MDButton>
+        </MDBox>
+        <MDTypography variant="body2">
           Page{' '}
           <strong>
             {table.getState().pagination.pageIndex + 1} of {table.getPageCount()}
           </strong>
-        </span>
-      </div>
-    </div>
+        </MDTypography>
+      </MDBox>
+    </MDBox>
   );
 }
 

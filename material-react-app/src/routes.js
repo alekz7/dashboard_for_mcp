@@ -56,7 +56,7 @@ import ResetPassword from "auth/reset-password";
 // @mui icons
 import Icon from "@mui/material/Icon";
 
-import AdvancedV8Table from "components/AdvancedV8Table";
+import TableFeatures from "layouts/table-features";
 
 const routes = [
   {
@@ -65,7 +65,7 @@ const routes = [
     key: "advanced-table",
     icon: <Icon fontSize="small">star</Icon>,
     route: "/table-features",
-    component: <AdvancedV8Table />,
+    component: <TableFeatures />,
   },
   {
     type: "collapse",
