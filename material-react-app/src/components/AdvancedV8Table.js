@@ -3,6 +3,7 @@ import {
   useReactTable,
   getCoreRowModel,
   getSortedRowModel,
+  getFilteredRowModel, // Import the hook
   flexRender,
 } from '@tanstack/react-table';
 
@@ -24,24 +25,38 @@ function AdvancedV8Table() {
   const [data] = useState(() => [...defaultData]);
   const [columns] = useState(() => [...defaultColumns]);
 
-  // State to manage sorting
+  // State for sorting
   const [sorting, setSorting] = useState([]);
+  // State for global filtering
+  const [globalFilter, setGlobalFilter] = useState('');
 
   const table = useReactTable({
     data,
     columns,
     state: {
       sorting,
+      globalFilter, // Pass filter state to the table
     },
-    onSortingChange: setSorting, // Handler to update sorting state
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setGlobalFilter, // Handler to update filter state
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(), // Enables sorting
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(), // Enables filtering
   });
 
   return (
     <div style={{ padding: '2rem' }}>
       <h1>Advanced Table Features</h1>
+      <div style={{ marginBottom: '1rem' }}>
+        <input
+          value={globalFilter ?? ''}
+          onChange={e => setGlobalFilter(e.target.value)}
+          placeholder="Search all columns..."
+          style={{ padding: '8px', fontSize: '1rem' }}
+        />
+      </div>
       <p><b>Sorting:</b> Click on a column header to sort.</p>
+      <p><b>Global Filter:</b> Use the search box to filter on any column.</p>
       <table style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           {table.getHeaderGroups().map(headerGroup => (
@@ -63,7 +78,6 @@ function AdvancedV8Table() {
                         header.column.columnDef.header,
                         header.getContext()
                       )}
-                  {/* Add a sort indicator */}
                   {{ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null}
                 </th>
               ))}
