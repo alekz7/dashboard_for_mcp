@@ -12,7 +12,7 @@ import MDAlert from "components/MDAlert";
 import DashboardLayout from "examples/LayoutContainers/DashboardLayout";
 import DashboardNavbar from "examples/Navbars/DashboardNavbar";
 import Footer from "examples/Footer";
-import DataTable from "examples/Tables/DataTable";
+import V8DataTable from "components/V8Table";
 
 // Data
 import authorsTableData from "layouts/user-management/data";
@@ -51,12 +51,8 @@ const UserManagement = () => {
                 </MDTypography>
               </MDBox>
               <MDBox pt={3}>
-                <DataTable
+                <V8DataTable
                   table={{ columns, rows }}
-                  isSorted={false}
-                  entriesPerPage={false}
-                  showTotalEntries={false}
-                  noEndBorder
                 />
               </MDBox>
             </Card>
