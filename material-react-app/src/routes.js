@@ -56,7 +56,17 @@ import ResetPassword from "auth/reset-password";
 // @mui icons
 import Icon from "@mui/material/Icon";
 
+import AdvancedV8Table from "components/AdvancedV8Table";
+
 const routes = [
+  {
+    type: "collapse",
+    name: "Advanced Table (Dev)",
+    key: "advanced-table",
+    icon: <Icon fontSize="small">star</Icon>,
+    route: "/table-features",
+    component: <AdvancedV8Table />,
+  },
   {
     type: "collapse",
     name: "Dashboard",
