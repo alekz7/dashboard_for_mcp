@@ -184,6 +184,34 @@ function TableFeatures() {
               </MDBox>
             </Card>
           </Grid>
+
+          {/* Column Ordering Showcase */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={3}
+                px={2}
+                variant="gradient"
+                bgColor="primary"
+                borderRadius="lg"
+                coloredShadow="primary"
+              >
+                <MDTypography variant="h6" color="white">
+                  Column Ordering Showcase
+                </MDTypography>
+              </MDBox>
+              <MDBox pt={3}>
+                <AdvancedV8Table
+                  enablePagination={false}
+                  enableRowSelection={false}
+                  enableColumnVisibility={false}
+                  enableColumnPinning={false}
+                />
+              </MDBox>
+            </Card>
+          </Grid>
         </Grid>
       </MDBox>
       <Footer />

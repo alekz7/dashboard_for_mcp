@@ -8,9 +8,19 @@ import {
   getPaginationRowModel,
   getExpandedRowModel,
   flexRender,
-  getIsColumnPinned, // Import for column pinning
-  getCanPin, // Import for column pinning
 } from '@tanstack/react-table';
+
+// DND Kit imports
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { SortableContext, useSortable, arrayMove, horizontalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 // MUI and Project Components
 import { Checkbox, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material';
@@ -55,6 +65,84 @@ const defaultColumns = [
   { header: 'Visits', accessorKey: 'visits', size: 100 },
 ];
 
+// SortableHeader component for DND
+const SortableHeader = ({ header, enableSorting, enableColumnPinning, enableColumnFilters }) => {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: header.id,
+  });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 2 : 1,
+    position: header.column.getIsPinned() ? 'sticky' : 'relative',
+    left: header.column.getIsPinned() === 'left' ? 0 : 'auto',
+    right: header.column.getIsPinned() === 'right' ? 0 : 'auto',
+    backgroundColor: header.column.getIsPinned() ? '#f0f0f0' : 'inherit',
+  };
+
+  return (
+    <TableCell
+      key={header.id}
+      colSpan={header.colSpan}
+      ref={setNodeRef}
+      style={style}
+      sx={{
+        fontWeight: 'bold',
+        width: header.getSize(),
+        // Add padding to account for the pin buttons
+        paddingRight: enableColumnPinning ? '60px' : '8px',
+      }}
+    >
+      <MDBox display="flex" justifyContent="space-between" alignItems="center">
+        <MDBox
+          sx={{ cursor: enableSorting ? 'pointer' : 'default' }}
+          onClick={enableSorting ? header.column.getToggleSortingHandler() : undefined}
+          {...listeners} // Add listeners for drag handle
+          {...attributes} // Add attributes for drag handle
+        >
+          {flexRender(header.column.columnDef.header, header.getContext())}
+          {enableSorting && ({ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null)}
+        </MDBox>
+        {enableColumnPinning && header.column.getCanPin() && header.column.id !== 'select' && (
+          <MDBox display="flex" gap={0.5}>
+            <MDButton
+              size="small"
+              onClick={() => header.column.pin('left')}
+              disabled={header.column.getIsPinned() === 'left'}
+            >
+              <Icon fontSize="small">push_pin</Icon>
+            </MDButton>
+            <MDButton
+              size="small"
+              onClick={() => header.column.pin('right')}
+              disabled={header.column.getIsPinned() === 'right'}
+            >
+              <Icon fontSize="small">push_pin</Icon>
+            </MDButton>
+            <MDButton
+              size="small"
+              onClick={() => header.column.pin(false)}
+              disabled={!header.column.getIsPinned()}
+            >
+              <Icon fontSize="small">close</Icon>
+            </MDButton>
+          </MDBox>
+        )}
+      </MDBox>
+      {enableColumnFilters && header.column.getCanFilter() && (
+        <MDInput
+          value={(header.column.getFilterValue() ?? '')}
+          onChange={e => header.column.setFilterValue(e.target.value)}
+          placeholder={`Filter...`}
+          onClick={e => e.stopPropagation()}
+          variant="standard"
+        />
+      )}
+    </TableCell>
+  );
+};
+
 function AdvancedV8Table({
   tableData = defaultData,
   tableColumns = defaultColumns,
@@ -65,7 +153,8 @@ function AdvancedV8Table({
   enableColumnSizing = true,
   enableRowSelection = true,
   enableColumnVisibility = true,
-  enableColumnPinning = true, // New prop
+  enableColumnPinning = true,
+  enableColumnOrdering = true, // New prop
 }) {
   const [data] = useState(() => [...tableData]);
 
@@ -102,7 +191,14 @@ function AdvancedV8Table({
   const [columnFilters, setColumnFilters] = useState([]);
   const [rowSelection, setRowSelection] = useState({});
   const [columnVisibility, setColumnVisibility] = useState({});
-  const [columnPinning, setColumnPinning] = useState({}); // State for column pinning
+  const [columnPinning, setColumnPinning] = useState({});
+  const [columnOrder, setColumnOrder] = useState(columns.map(column => column.id)); // State for column ordering
+
+  // DND Kit sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor)
+  );
 
   const table = useReactTable({
     data,
@@ -113,14 +209,16 @@ function AdvancedV8Table({
       columnFilters,
       rowSelection,
       columnVisibility,
-      columnPinning, // Pass pinning state
+      columnPinning,
+      columnOrder, // Pass column order state
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
     onRowSelectionChange: setRowSelection,
     onColumnVisibilityChange: setColumnVisibility,
-    onColumnPinningChange: setColumnPinning, // Handler for pinning state
+    onColumnPinningChange: setColumnPinning,
+    onColumnOrderChange: setColumnOrder, // Handler for column order state
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -129,9 +227,21 @@ function AdvancedV8Table({
     enableColumnSizing,
     enableRowSelection,
     enableColumnVisibility,
-    enableColumnPinning, // Enable column pinning feature
+    enableColumnPinning,
+    enableColumnOrdering, // Enable column ordering feature
     columnResizeMode: 'onChange',
   });
+
+  const handleDragEnd = (event) => {
+    const { active, over } = event;
+    if (active && over && active.id !== over.id) {
+      setColumnOrder((columnOrder) => {
+        const oldIndex = columnOrder.indexOf(active.id);
+        const newIndex = columnOrder.indexOf(over.id);
+        return arrayMove(columnOrder, oldIndex, newIndex);
+      });
+    }
+  };
 
   return (
     <MDBox>
@@ -150,7 +260,6 @@ function AdvancedV8Table({
         <MDBox mb={2} display="flex" flexWrap="wrap" gap={1}>
           <MDTypography variant="caption" mr={1}>Toggle Columns:</MDTypography>
           {table.getAllLeafColumns().map(column => {
-            // Skip the selection column from visibility toggle
             if (column.id === 'select') return null;
             return (
               <MDBox key={column.id} display="flex" alignItems="center">
@@ -167,100 +276,50 @@ function AdvancedV8Table({
         </MDBox>
       )}
 
-      <Table sx={{ tableLayout: enableColumnSizing ? 'fixed' : 'auto' }}>
-        <TableHead>
-          {table.getHeaderGroups().map(headerGroup => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map(header => (
-                <TableCell
-                  key={header.id}
-                  sx={{
-                    fontWeight: 'bold',
-                    width: header.getSize(),
-                    // Pinning styles
-                    position: header.column.getIsPinned() ? 'sticky' : 'relative',
-                    left: header.column.getIsPinned() === 'left' ? 0 : 'auto',
-                    right: header.column.getIsPinned() === 'right' ? 0 : 'auto',
-                    zIndex: header.column.getIsPinned() ? 1 : 0,
-                    backgroundColor: header.column.getIsPinned() ? '#f0f0f0' : 'inherit',
-                  }}
-                >
-                  <MDBox display="flex" justifyContent="space-between" alignItems="center">
-                    <MDBox
-                      sx={{ cursor: enableSorting ? 'pointer' : 'default' }}
-                      onClick={enableSorting ? header.column.getToggleSortingHandler() : undefined}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )}
-                      {enableSorting && ({ asc: ' 🔼', desc: ' 🔽' }[header.column.getIsSorted()] ?? null)}
-                    </MDBox>
-                    {enableColumnPinning && header.column.getCanPin() && header.column.id !== 'select' && (
-                      <MDBox display="flex" gap={0.5}>
-                        <MDButton
-                          size="small"
-                          onClick={() => header.column.pin('left')}
-                          disabled={header.column.getIsPinned() === 'left'}
-                        >
-                          <Icon fontSize="small">push_pin</Icon>
-                        </MDButton>
-                        <MDButton
-                          size="small"
-                          onClick={() => header.column.pin('right')}
-                          disabled={header.column.getIsPinned() === 'right'}
-                        >
-                          <Icon fontSize="small">push_pin</Icon>
-                        </MDButton>
-                        <MDButton
-                          size="small"
-                          onClick={() => header.column.pin(false)}
-                          disabled={!header.column.getIsPinned()}
-                        >
-                          <Icon fontSize="small">close</Icon>
-                        </MDButton>
-                      </MDBox>
-                    )}
-                  </MDBox>
-                  {enableColumnFilters && header.column.getCanFilter() && (
-                    <MDInput
-                      value={(header.column.getFilterValue() ?? '')}
-                      onChange={e => header.column.setFilterValue(e.target.value)}
-                      placeholder={`Filter...`}
-                      onClick={e => e.stopPropagation()}
-                      variant="standard"
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <Table sx={{ tableLayout: enableColumnSizing ? 'fixed' : 'auto' }}>
+          <TableHead>
+            {table.getHeaderGroups().map(headerGroup => (
+              <TableRow key={headerGroup.id}>
+                <SortableContext items={columnOrder} strategy={horizontalListSortingStrategy}>
+                  {headerGroup.headers.map(header => (
+                    <SortableHeader
+                      key={header.id}
+                      header={header}
+                      enableSorting={enableSorting}
+                      enableColumnPinning={enableColumnPinning}
+                      enableColumnFilters={enableColumnFilters}
                     />
-                  )}
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableHead>
-        <TableBody>
-          {table.getRowModel().rows.map(row => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map(cell => (
-                <TableCell
-                  key={cell.id}
-                  sx={{
-                    width: cell.column.getSize(),
-                    // Pinning styles
-                    position: cell.column.getIsPinned() ? 'sticky' : 'relative',
-                    left: cell.column.getIsPinned() === 'left' ? 0 : 'auto',
-                    right: cell.column.getIsPinned() === 'right' ? 0 : 'auto',
-                    zIndex: cell.column.getIsPinned() ? 1 : 0,
-                    backgroundColor: cell.column.getIsPinned() ? '#f0f0f0' : 'inherit',
-                  }}
-                >
-                  <MDTypography variant="body2">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </MDTypography>
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                  ))}
+                </SortableContext>
+              </TableRow>
+            ))}
+          </TableHead>
+          <TableBody>
+            {table.getRowModel().rows.map(row => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map(cell => (
+                  <TableCell
+                    key={cell.id}
+                    sx={{
+                      width: cell.column.getSize(),
+                      position: cell.column.getIsPinned() ? 'sticky' : 'relative',
+                      left: cell.column.getIsPinned() === 'left' ? 0 : 'auto',
+                      right: cell.column.getIsPinned() === 'right' ? 0 : 'auto',
+                      zIndex: cell.column.getIsPinned() ? 1 : 0,
+                      backgroundColor: cell.column.getIsPinned() ? '#f0f0f0' : 'inherit',
+                    }}
+                  >
+                    <MDTypography variant="body2">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </MDTypography>
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </DndContext>
       {enablePagination && (
         <MDBox mt={2} display="flex" justifyContent="space-between" alignItems="center">
           <MDBox>
@@ -300,6 +359,7 @@ AdvancedV8Table.propTypes = {
   enableRowSelection: PropTypes.bool,
   enableColumnVisibility: PropTypes.bool,
   enableColumnPinning: PropTypes.bool,
+  enableColumnOrdering: PropTypes.bool,
 };
 
 export default AdvancedV8Table;
