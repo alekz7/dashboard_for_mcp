@@ -6,7 +6,7 @@ import {
   getSortedRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
-  getExpandedRowModel, // Correct hook for row selection
+  getExpandedRowModel,
   flexRender,
 } from '@tanstack/react-table';
 
@@ -33,11 +33,23 @@ IndeterminateCheckbox.propTypes = { indeterminate: PropTypes.bool };
 const defaultData = [
   { firstName: 'John', lastName: 'Doe', age: 28, visits: 100 },
   { firstName: 'Jane', lastName: 'Doe', age: 32, visits: 200 },
+  { firstName: 'Joe', lastName: 'Bloggs', age: 45, visits: 50 },
+  { firstName: 'Sarah', lastName: 'Smith', age: 22, visits: 75 },
+  { firstName: 'Mike', lastName: 'Jones', age: 35, visits: 120 },
+  { firstName: 'Lisa', lastName: 'Williams', age: 41, visits: 30 },
+  { firstName: 'Tom', lastName: 'Brown', age: 29, visits: 90 },
+  { firstName: 'Emily', lastName: 'Davis', age: 38, visits: 150 },
+  { firstName: 'David', lastName: 'Miller', age: 50, visits: 20 },
+  { firstName: 'Susan', lastName: 'Wilson', age: 25, visits: 55 },
+  { firstName: 'Robert', lastName: 'Moore', age: 33, visits: 85 },
+  { firstName: 'Linda', lastName: 'Taylor', age: 48, visits: 40 },
 ];
 
 const defaultColumns = [
   { header: 'First Name', accessorKey: 'firstName', size: 250 },
   { header: 'Last Name', accessorKey: 'lastName', size: 250 },
+  { header: 'Age', accessorKey: 'age', size: 100 },
+  { header: 'Visits', accessorKey: 'visits', size: 100 },
 ];
 
 function AdvancedV8Table({
@@ -48,7 +60,8 @@ function AdvancedV8Table({
   enableColumnFilters = true,
   enablePagination = true,
   enableColumnSizing = true,
-  enableRowSelection = true, // New prop
+  enableRowSelection = true,
+  enableColumnVisibility = true, // New prop
 }) {
   const [data] = useState(() => [...tableData]);
 
@@ -83,7 +96,8 @@ function AdvancedV8Table({
   const [sorting, setSorting] = useState([]);
   const [globalFilter, setGlobalFilter] = useState('');
   const [columnFilters, setColumnFilters] = useState([]);
-  const [rowSelection, setRowSelection] = useState({}); // State for row selection
+  const [rowSelection, setRowSelection] = useState({});
+  const [columnVisibility, setColumnVisibility] = useState({}); // State for column visibility
 
   const table = useReactTable({
     data,
@@ -92,24 +106,27 @@ function AdvancedV8Table({
       sorting,
       globalFilter,
       columnFilters,
-      rowSelection, // Pass selection state
+      rowSelection,
+      columnVisibility, // Pass visibility state
     },
     onSortingChange: setSorting,
     onGlobalFilterChange: setGlobalFilter,
     onColumnFiltersChange: setColumnFilters,
-    onRowSelectionChange: setRowSelection, // Handler for selection state
+    onRowSelectionChange: setRowSelection,
+    onColumnVisibilityChange: setColumnVisibility, // Handler for visibility state
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getExpandedRowModel: getExpandedRowModel(), // Hook for row selection
+    getExpandedRowModel: getExpandedRowModel(),
     enableColumnSizing,
+    enableRowSelection,
+    enableColumnVisibility, // Enable column visibility feature
     columnResizeMode: 'onChange',
   });
 
   return (
     <MDBox>
-      {/* UI remains largely the same, the new column is rendered via the columns array */}
       {enableGlobalFilter && (
         <MDBox mb={2}>
           <MDInput
@@ -120,6 +137,28 @@ function AdvancedV8Table({
           />
         </MDBox>
       )}
+
+      {enableColumnVisibility && (
+        <MDBox mb={2} display="flex" flexWrap="wrap" gap={1}>
+          <MDTypography variant="caption" mr={1}>Toggle Columns:</MDTypography>
+          {table.getAllLeafColumns().map(column => {
+            // Skip the selection column from visibility toggle
+            if (column.id === 'select') return null;
+            return (
+              <MDBox key={column.id} display="flex" alignItems="center">
+                <Checkbox
+                  {...{
+                    checked: column.getIsVisible(),
+                    onChange: column.getToggleVisibilityHandler(),
+                  }}
+                />
+                <MDTypography variant="caption">{column.id}</MDTypography>
+              </MDBox>
+            );
+          })}
+        </MDBox>
+      )}
+
       <Table sx={{ tableLayout: enableColumnSizing ? 'fixed' : 'auto' }}>
         <TableHead>
           {table.getHeaderGroups().map(headerGroup => (
@@ -201,6 +240,7 @@ AdvancedV8Table.propTypes = {
   enablePagination: PropTypes.bool,
   enableColumnSizing: PropTypes.bool,
   enableRowSelection: PropTypes.bool,
+  enableColumnVisibility: PropTypes.bool,
 };
 
 export default AdvancedV8Table;

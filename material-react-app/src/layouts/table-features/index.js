@@ -69,7 +69,88 @@ function TableFeatures() {
               <MDBox pt={3}>
                 <AdvancedV8Table
                   enableSorting={false}
+                  enableGlobalFilter={false}
                   enableColumnFilters={false}
+                  enablePagination={false}
+                  enableRowSelection={false}
+                />
+              </MDBox>
+            </Card>
+          </Grid>
+
+          {/* Sort & Paginate Only */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={3}
+                px={2}
+                variant="gradient"
+                bgColor="success"
+                borderRadius="lg"
+                coloredShadow="success"
+              >
+                <MDTypography variant="h6" color="white">
+                  Sort & Paginate Only
+                </MDTypography>
+              </MDBox>
+              <MDBox pt={3}>
+                <AdvancedV8Table
+                  enableGlobalFilter={false}
+                  enableColumnFilters={false}
+                  enableRowSelection={false}
+                />
+              </MDBox>
+            </Card>
+          </Grid>
+
+          {/* Filters Only */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={3}
+                px={2}
+                variant="gradient"
+                bgColor="error"
+                borderRadius="lg"
+                coloredShadow="error"
+              >
+                <MDTypography variant="h6" color="white">
+                  Filters Only
+                </MDTypography>
+              </MDBox>
+              <MDBox pt={3}>
+                <AdvancedV8Table
+                  enableSorting={false}
+                  enablePagination={false}
+                  enableRowSelection={false}
+                />
+              </MDBox>
+            </Card>
+          </Grid>
+
+          {/* Column Visibility Showcase */}
+          <Grid item xs={12}>
+            <Card>
+              <MDBox
+                mx={2}
+                mt={-3}
+                py={3}
+                px={2}
+                variant="gradient"
+                bgColor="warning"
+                borderRadius="lg"
+                coloredShadow="warning"
+              >
+                <MDTypography variant="h6" color="white">
+                  Column Visibility Showcase
+                </MDTypography>
+              </MDBox>
+              <MDBox pt={3}>
+                <AdvancedV8Table
                   enablePagination={false}
                   enableRowSelection={false}
                 />
